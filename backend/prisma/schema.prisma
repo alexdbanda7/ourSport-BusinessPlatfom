@@ -1,0 +1,63 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Add a Role enum at the top
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id         String    @id @default(uuid())
+  name       String
+  email      String    @unique
+  password   String
+  role       Role      @default(USER)
+  businesses Business[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Category {
+  id         String     @id @default(uuid())
+  name       String     @unique
+  businesses Business[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model Business {
+  id          String     @id @default(uuid())
+  name        String
+  description String?
+  logoUrl     String?
+  phone       String?
+  email       String?
+  location    String?
+  isApproved  Boolean    @default(false)
+  user        User       @relation(fields: [userId], references: [id])
+  userId      String
+  category    Category   @relation(fields: [categoryId], references: [id])
+  categoryId  String
+  listings    Listing[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Listing {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  price       Float
+  imageUrl    String?
+  business    Business  @relation(fields: [businessId], references: [id])
+  businessId  String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
